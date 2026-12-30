@@ -122,8 +122,9 @@ there is no `error`. Failed calls are never charged.
 | 429, 503 | Throttled or at capacity | Yes, after `Retry-After` seconds |
 | 500, 502, 504 | Upstream or timeout | Yes, exponential backoff with jitter |
 
-Keep concurrency at **3 parallel requests per key or fewer**. For long lists,
-use a small worker pool.
+Run at most **8 requests at once per account** (5 on Free; browser-based
+endpoints 3). There is no per-minute or hourly limit. For long lists, use a
+worker pool of that size.
 
 Write the retry as a small wrapper: on 429 or 503 wait the `Retry-After`
 seconds; on 500, 502, 504 or a 402 without `balance`, back off exponentially
@@ -158,5 +159,5 @@ anything that sends messages, runs code or spends money. See the
 - [ ] Results are read from the endpoint's real result key
 - [ ] Pagination loop has a page cap and stops on `next_cursor: null`
 - [ ] 429/5xx retry with backoff; 400/401/403/404 and billing 402 do not
-- [ ] Concurrency is 3 or fewer
+- [ ] Concurrency is 8 or fewer (5 on Free, 3 on browser-based endpoints)
 - [ ] You told the user what a full run costs
